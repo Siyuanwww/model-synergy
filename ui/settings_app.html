@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synergy Settings</title>
+  <style>
+    :root {
+      --bg: var(--color-background-primary, #ffffff);
+      --bg-card: var(--color-background-secondary, #f6f7f9);
+      --fg: var(--color-text-primary, #18181b);
+      --fg-muted: var(--color-text-secondary, #6b6b76);
+      --border: var(--color-border-primary, #e2e4e9);
+      --accent: var(--color-text-info, #2563eb);
+      --warn: var(--color-text-warning, #b45309);
+      --warn-bg: var(--color-background-warning, rgba(217, 119, 6, 0.12));
+      --ok: var(--color-text-success, #16a34a);
+      --ok-bg: var(--color-background-success, rgba(22, 163, 74, 0.12));
+      --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    }
+    html[data-theme="dark"] {
+      --bg: var(--color-background-primary, #141416);
+      --bg-card: var(--color-background-secondary, #1e1f23);
+      --fg: var(--color-text-primary, #f4f4f6);
+      --fg-muted: var(--color-text-secondary, #9ea0ab);
+      --border: var(--color-border-primary, #2e3038);
+      --accent: var(--color-text-info, #60a5fa);
+      --warn: var(--color-text-warning, #fbbf24);
+      --warn-bg: var(--color-background-warning, rgba(251, 191, 36, 0.14));
+      --ok: var(--color-text-success, #4ade80);
+      --ok-bg: var(--color-background-success, rgba(74, 222, 128, 0.14));
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title { font-size: 14.5px; font-weight: 600; margin: 0; }
+    .status { font-size: 12px; color: var(--fg-muted); }
+    .status.saved { color: var(--ok); font-weight: 500; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .section-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title { font-size: 13px; font-weight: 600; margin: 0; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-both { background: var(--ok-bg); color: var(--ok); }
+    .badge-claude { background: var(--warn-bg); color: var(--warn); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .dual {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    label { font-weight: 500; color: var(--fg); }
+    select, input[type="text"] {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+    select.mini { font-size: 11.5px; padding: 3px 7px; color: var(--fg-muted); }
+    select.mod-sel { min-width: 150px; }
+    select.eff-sel { min-width: 88px; }
+    input.full-input { flex: 1; min-width: 220px; }
+    .fast-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border);
+      transition: .16s;
+      border-radius: 20px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: .16s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(16px); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <h1 class="title">Synergy Settings</h1>
+      <span id="status" class="status">连接中…</span>
+    </div>
+
+    <!-- 1. GPT (Codex) -->
+    <div class="card">
+      <div class="section-hdr">
+        <div class="section-left">
+          <h2 class="section-title">GPT (Codex)</h2>
+          <span class="badge badge-both">双主控生效</span>
+        </div>
+        <div class="fast-wrap">
+          <span>Fast</span>
+          <label class="toggle" title="Priority 加速档">
+            <input type="checkbox" id="fast-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span style="font-size:11.5px;color:var(--fg-muted);">批量设档</span>
+        <div class="dual">
+          <select id="gpt-unified-model" class="mini"></select>
+          <select id="gpt-unified-effort" class="mini">
+            <option value="">统一强度…</option>
+            <option value="low">全部 Low</option>
+            <option value="medium">全部 Medium</option>
+            <option value="high">全部 High</option>
+            <option value="xhigh">全部 XHigh</option>
+            <option value="max">全部 Max</option>
+            <option value="ultra">全部 Ultra</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>预审打假 (Preflight)</label>
+        <div class="dual">
+          <select id="gpt-preflight-model" class="mod-sel"></select>
+          <select id="gpt-preflight-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>编码科研 (Execute)</label>
+        <div class="dual">
+          <select id="gpt-execute-model" class="mod-sel"></select>
+          <select id="gpt-execute-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>严格审查 (Review)</label>
+        <div class="dual">
+          <select id="gpt-review-model" class="mod-sel"></select>
+          <select id="gpt-review-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>桌面操控 (Computer-Use)</label>
+        <div class="dual">
+          <select id="gpt-computer_use-model" class="mod-sel"></select>
+          <select id="gpt-computer_use-effort" class="eff-sel"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Gemini 4 -->
+    <div class="card">
+      <div class="section-hdr">
+        <div class="section-left">
+          <h2 class="section-title">Gemini 4</h2>
+          <span class="badge badge-claude">仅 Claude 主控生效</span>
+        </div>
+        <div class="dual">
+          <select id="gem-unified-family" class="mini">
+            <option value="">统一模型…</option>
+            <option value="hydrogen">全部 Hydrogen</option>
+            <option value="neon">全部 Neon</option>
+            <option value="carbon">全部 Carbon</option>
+          </select>
+          <select id="gem-unified-effort" class="mini">
+            <option value="">统一强度…</option>
+            <option value="low">全部 Low</option>
+            <option value="medium">全部 Medium</option>
+            <option value="high">全部 High</option>
+            <option value="xhigh">全部 XHigh</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>创意脑暴 (Brainstorm)</label>
+        <div class="dual">
+          <select id="gem-brainstorm-family" class="mod-sel">
+            <option value="hydrogen">Gemini 4 Hydrogen</option>
+            <option value="neon">Gemini 4 Neon</option>
+            <option value="carbon">Gemini 4 Carbon</option>
+          </select>
+          <select id="gem-brainstorm-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>文章撰写 (Writing)</label>
+        <div class="dual">
+          <select id="gem-writing-family" class="mod-sel">
+            <option value="hydrogen">Gemini 4 Hydrogen</option>
+            <option value="neon">Gemini 4 Neon</option>
+            <option value="carbon">Gemini 4 Carbon</option>
+          </select>
+          <select id="gem-writing-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>前端文案 &amp; 审美 (Frontend)</label>
+        <div class="dual">
+          <select id="gem-frontend-family" class="mod-sel">
+            <option value="hydrogen">Gemini 4 Hydrogen</option>
+            <option value="neon">Gemini 4 Neon</option>
+            <option value="carbon">Gemini 4 Carbon</option>
+          </select>
+          <select id="gem-frontend-effort" class="eff-sel"></select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label for="gem-variants">脑暴方向数</label>
+        <select id="gem-variants" class="eff-sel">
+          <option value="2">2 个</option>
+          <option value="3">3 个</option>
+          <option value="4">4 个</option>
+          <option value="5">5 个</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="gem-style-note">文风备注</label>
+        <input type="text" class="full-input" id="gem-style-note" placeholder="可选：如平实克制、少用感叹号…">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ALL_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+      const GPT_STAGES = ['preflight', 'execute', 'review', 'computer_use'];
+      const GEM_STAGES = ['brainstorm', 'writing', 'frontend'];
+      const EFF_LABEL = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'XHigh', max: 'Max', ultra: 'Ultra' };
+      const $ = (id) => document.getElementById(id);
+
+      let nextId = 1;
+      const pending = new Map();
+      let state = {
+        settings: {
+          model: 'gpt-6.2-sol',
+          models: { preflight: 'gpt-6.2-sol', execute: 'gpt-6.2-sol', review: 'gpt-6.2-sol', computer_use: 'gpt-6.2-sol' },
+          fast_mode: false,
+          reasoning_effort: { preflight: 'low', execute: 'medium', review: 'low', computer_use: 'medium' },
+          gemini_subagent: {
+            brainstorm_family: 'neon', brainstorm_effort: 'medium',
+            writing_family: 'hydrogen', writing_effort: 'high',
+            frontend_family: 'neon', frontend_effort: 'medium',
+            brainstorm_variants: 3, style_note: ''
+          }
+        },
+        available_models: []
+      };
+
+      function gemEffortsForFamily(fam) {
+        return fam === 'carbon' ? ['low', 'medium', 'high'] : ['low', 'medium', 'high', 'xhigh'];
+      }
+
+      function applyTheme(theme, vars) {
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+        if (vars && typeof vars === 'object') {
+          for (const [k, v] of Object.entries(vars)) {
+            if (typeof v === 'string') document.documentElement.style.setProperty(k, v);
+          }
+        }
+      }
+
+      function reportSize() {
+        const h = Math.ceil(document.documentElement.scrollHeight || document.body.scrollHeight || 540);
+        window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/size-changed', params: { height: h } }, '*');
+      }
+
+      function rpcRequest(method, params) {
+        return new Promise((resolve, reject) => {
+          const id = nextId++;
+          pending.set(id, { resolve, reject });
+          window.parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+          setTimeout(() => {
+            if (pending.has(id)) {
+              pending.delete(id);
+              reject(new Error('Timeout: ' + method));
+            }
+          }, 15000);
+        });
+      }
+
+      function setStatus(text, saved = false) {
+        const el = $('status');
+        el.textContent = text;
+        el.className = saved ? 'status saved' : 'status';
+      }
+
+      function renderControls() {
+        const s = state.settings || {};
+        const models = state.available_models && state.available_models.length
+          ? state.available_models
+          : [{ id: 'gpt-6.2-sol', name: 'GPT-6.2-Sol', efforts: ALL_EFFORTS }];
+
+        const uniMod = $('gpt-unified-model');
+        uniMod.innerHTML = '<option value="">统一模型…</option>';
+        for (const m of models) {
+          const o = document.createElement('option');
+          o.value = m.id;
+          o.textContent = '全部 ' + (m.name || m.id);
+          uniMod.appendChild(o);
+        }
+
+        $('fast-toggle').checked = Boolean(s.fast_mode);
+
+        const modMap = s.models || {};
+        const effMap = s.reasoning_effort || {};
+        for (const st of GPT_STAGES) {
+          const curMod = modMap[st] || s.model || 'gpt-6.2-sol';
+          const msel = $('gpt-' + st + '-model');
+          msel.innerHTML = '';
+          let found = false;
+          for (const m of models) {
+            const o = document.createElement('option');
+            o.value = m.id;
+            o.textContent = m.name || m.id;
+            if (m.id === curMod) { o.selected = true; found = true; }
+            msel.appendChild(o);
+          }
+          if (!found && curMod) {
+            const o = document.createElement('option');
+            o.value = curMod;
+            o.textContent = curMod;
+            o.selected = true;
+            msel.appendChild(o);
+          }
+
+          const mObj = models.find((m) => m.id === curMod);
+          const allowed = (mObj && mObj.efforts && mObj.efforts.length) ? mObj.efforts : ALL_EFFORTS;
+          const curEff = effMap[st] || 'medium';
+          const list = allowed.includes(curEff) ? allowed : [...allowed, curEff];
+          const esel = $('gpt-' + st + '-effort');
+          esel.innerHTML = '';
+          for (const ef of list) {
+            const o = document.createElement('option');
+            o.value = ef;
+            o.textContent = EFF_LABEL[ef] || ef;
+            if (ef === curEff) o.selected = true;
+            esel.appendChild(o);
+          }
+        }
+
+        const gem = s.gemini_subagent || {};
+        for (const p of GEM_STAGES) {
+          const fam = gem[p + '_family'] || 'neon';
+          const allowedGem = gemEffortsForFamily(fam);
+          let eff = gem[p + '_effort'] || 'medium';
+          if (!allowedGem.includes(eff)) eff = 'high';
+
+          $('gem-' + p + '-family').value = fam;
+          const geSel = $('gem-' + p + '-effort');
+          geSel.innerHTML = '';
+          for (const ge of allowedGem) {
+            const o = document.createElement('option');
+            o.value = ge;
+            o.textContent = EFF_LABEL[ge] || ge;
+            if (ge === eff) o.selected = true;
+            geSel.appendChild(o);
+          }
+        }
+
+        $('gem-variants').value = String(gem.brainstorm_variants || 3);
+        if (document.activeElement !== $('gem-style-note')) {
+          $('gem-style-note').value = gem.style_note || '';
+        }
+        requestAnimationFrame(reportSize);
+      }
+
+      async function persistSettings(patch) {
+        setStatus('保存中…');
+        try {
+          const res = await rpcRequest('tools/call', { name: 'app_save_gpt_settings', arguments: patch });
+          if (res && res.structuredContent) {
+            state = res.structuredContent;
+            renderControls();
+          }
+          setStatus('✓ 已保存', true);
+        } catch (err) {
+          setStatus('失败: ' + (err.message || err));
+        }
+      }
+
+      function bindEvents() {
+        $('fast-toggle').addEventListener('change', (e) => persistSettings({ fast_mode: e.target.checked }));
+
+        $('gpt-unified-model').addEventListener('change', (e) => {
+          const v = e.target.value;
+          if (!v) return;
+          e.target.value = '';
+          persistSettings({ model: v });
+        });
+
+        $('gpt-unified-effort').addEventListener('change', (e) => {
+          const v = e.target.value;
+          if (!v) return;
+          e.target.value = '';
+          persistSettings({ reasoning_effort: v });
+        });
+
+        for (const st of GPT_STAGES) {
+          $('gpt-' + st + '-model').addEventListener('change', (e) => persistSettings({ [st + '_model']: e.target.value }));
+          $('gpt-' + st + '-effort').addEventListener('change', (e) => persistSettings({ [st + '_effort']: e.target.value }));
+        }
+
+        $('gem-unified-family').addEventListener('change', (e) => {
+          const v = e.target.value;
+          if (!v) return;
+          e.target.value = '';
+          persistSettings({ gemini_unified_family: v });
+        });
+
+        $('gem-unified-effort').addEventListener('change', (e) => {
+          const v = e.target.value;
+          if (!v) return;
+          e.target.value = '';
+          persistSettings({ gemini_unified_effort: v });
+        });
+
+        for (const p of GEM_STAGES) {
+          $('gem-' + p + '-family').addEventListener('change', (e) => persistSettings({ ['gemini_' + p + '_family']: e.target.value }));
+          $('gem-' + p + '-effort').addEventListener('change', (e) => persistSettings({ ['gemini_' + p + '_effort']: e.target.value }));
+        }
+
+        $('gem-variants').addEventListener('change', (e) => persistSettings({ gemini_brainstorm_variants: parseInt(e.target.value, 10) }));
+        $('gem-style-note').addEventListener('change', (e) => persistSettings({ gemini_style_note: e.target.value }));
+
+        new ResizeObserver(reportSize).observe(document.body);
+      }
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+        if (msg.id !== undefined && (msg.result !== undefined || msg.error !== undefined)) {
+          const entry = pending.get(msg.id);
+          if (entry) {
+            pending.delete(msg.id);
+            if (msg.error) entry.reject(new Error(msg.error.message || 'RPC Error'));
+            else entry.resolve(msg.result);
+          }
+          return;
+        }
+        if (msg.method === 'ping') {
+          window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+          return;
+        }
+        if (msg.method === 'ui/notifications/tool-result') {
+          const sc = msg.params && msg.params.structuredContent;
+          if (sc && sc.settings) { state = sc; renderControls(); setStatus('已同步', true); }
+          return;
+        }
+        if (msg.method === 'ui/notifications/host-context-changed') {
+          const ctx = msg.params || {};
+          applyTheme(ctx.theme, ctx.styles && ctx.styles.variables);
+        }
+      });
+
+      async function boot() {
+        bindEvents();
+        renderControls();
+        try {
+          const initRes = await rpcRequest('ui/initialize', {
+            protocolVersion: '2025-06-18',
+            appInfo: { name: 'Synergy Settings', version: '2.4.0' },
+            appCapabilities: {}
+          });
+          const ctx = (initRes && initRes.hostContext) || {};
+          applyTheme(ctx.theme, ctx.styles && ctx.styles.variables);
+          window.parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
+
+          const fresh = await rpcRequest('tools/call', { name: 'app_get_gpt_settings', arguments: {} });
+          if (fresh && fresh.structuredContent && fresh.structuredContent.settings) {
+            state = fresh.structuredContent;
+            renderControls();
+          }
+          setStatus('就绪');
+        } catch (err) {
+          setStatus(err.message || String(err));
+        }
+        reportSize();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

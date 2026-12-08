@@ -1,0 +1,26 @@
+{
+  "model": "gpt-6.2-sol",
+  "models": {
+    "preflight": "gpt-6.2-sol",
+    "execute": "gpt-6.2-sol",
+    "review": "gpt-6.2-sol",
+    "computer_use": "gpt-6.2-sol"
+  },
+  "fast_mode": true,
+  "reasoning_effort": {
+    "preflight": "high",
+    "execute": "high",
+    "review": "high",
+    "computer_use": "high"
+  },
+  "gemini_subagent": {
+    "brainstorm_family": "neon",
+    "brainstorm_effort": "high",
+    "writing_family": "neon",
+    "writing_effort": "high",
+    "frontend_family": "neon",
+    "frontend_effort": "high",
+    "brainstorm_variants": 3,
+    "style_note": ""
+  }
+}

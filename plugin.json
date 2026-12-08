@@ -1,0 +1,11 @@
+{
+  "name": "model-synergy",
+  "displayName": "Adaptive Model Synergy (Claude / Gemini + GPT)",
+  "version": "2.1.0",
+  "description": "Auto-adapts to your selected model in Antigravity: select Claude (e.g. Opus 5.5) for Claude Master Mode (Claude + Gemini Muse + GPT), or select Gemini (e.g. Neon) for Gemini Master Mode (Gemini + GPT dual-loop). Includes isolated GPT (Codex) Settings UI.",
+  "suggestedPrompts": [
+    "设计并实现一个新功能：按我当前选的主控模型自动协同 Gemini 脑暴与 GPT 编码审查",
+    "写一篇深度技术或科普文章：由 Gemini 把控自然语言风格，让 GPT 仅做纯事实核查",
+    "打开 GPT Settings 面板调整 Codex 模型、推理强度或 Fast 极速模式"
+  ]
+}

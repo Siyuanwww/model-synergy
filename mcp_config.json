@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "model-synergy-gpt": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec /usr/bin/python3 \"$HOME/.gemini/config/plugins/model-synergy/scripts/gpt_mcp_server.py\""
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}
